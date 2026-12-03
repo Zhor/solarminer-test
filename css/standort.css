@@ -1,0 +1,34 @@
+/* Echter Standort (Paket SM-3) — gilt nur innerhalb von #standort-echt.
+   Farben aus styles.css; Kontraste: Text >= 4.5:1, Kanten und Fokusring >= 3:1. */
+#standort-echt .se { display: grid; gap: 20px; padding: 28px 0 36px; min-width: 0 }
+#standort-echt .se-kopf h2 { margin-top: 8px; font-size: clamp(1.8rem, 3vw, 2.6rem); font-weight: 620 }
+#standort-echt .se-kicker { font-family: "IBM Plex Mono", ui-monospace, Consolas, monospace; text-transform: uppercase; letter-spacing: .12em; font-weight: 650; font-size: .75rem; color: #405f4c }
+#standort-echt .se-ort { margin-top: 4px; color: var(--muted) }
+#standort-echt h3 { font-size: 1.15rem; line-height: 1.25; letter-spacing: -.02em }
+#standort-echt h4 { margin: 0; font-size: 1rem }
+
+#standort-echt .se-hinweis { display: grid; gap: 12px; padding: 20px 24px; background: #eaf1dd; border: 2px solid #4a7034; border-left-width: 8px; border-radius: 12px }
+#standort-echt .se-hinweis p { color: var(--ink); max-width: 68ch }
+#standort-echt .se-demo-werte { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr)); gap: 8px 16px; margin: 0 }
+#standort-echt .se-demo-werte div { min-width: 0; padding-top: 8px; border-top: 1px solid #b7c9a3 }
+#standort-echt .se-demo-werte dt { font-size: .8rem; color: #3d5a45 }
+#standort-echt .se-demo-werte dd { font-weight: 650; overflow-wrap: anywhere }
+
+#standort-echt .se-zurueck { justify-self: start; min-height: 44px; padding: 12px 20px; border: 2px solid #20472d; border-radius: 8px; background: #20472d; color: #fff; font-weight: 650 }
+#standort-echt .se-zurueck:hover { background: #132b22; border-color: #132b22 }
+#standort-echt .se-zurueck:active { background: #0c251b; border-color: #0c251b }
+#standort-echt .se-zurueck:focus-visible { outline: 3px solid #0064ab; outline-offset: 3px }
+
+#standort-echt .se-block { display: grid; gap: 12px }
+#standort-echt .se-anlagen { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none }
+#standort-echt .se-anlage { display: grid; gap: 8px; min-width: 0; padding: 16px 20px; background: #fff; border: 1px solid var(--line); border-radius: 12px }
+#standort-echt .se-status { display: inline-flex; align-items: center; gap: 8px; font-size: .85rem; color: #2f5a35 }
+#standort-echt .se-status::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #407541 }
+#standort-echt .se-preis { font-size: .88rem; color: var(--muted) }
+#standort-echt .se-leer, #standort-echt .se-bestand { padding: 16px 20px; border: 1px dashed #6f8077; border-radius: 12px; color: var(--muted) }
+
+@media (max-width: 680px) {
+  #standort-echt .se { padding: 20px 0 28px; gap: 16px }
+  #standort-echt .se-hinweis { padding: 16px; border-left-width: 6px }
+  #standort-echt .se-zurueck { justify-self: stretch }
+}

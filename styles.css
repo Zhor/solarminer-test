@@ -1,0 +1,333 @@
+:root {
+  --ink: #132b22;
+  --muted: #51635b;
+  --line: #d3ded5;
+  --paper: #f5f7f3;
+  --park: #0c251b;
+  --lime: #dffa77;
+  font: 100%/1.5 "Inter", "Segoe UI", Arial, sans-serif;
+  color: var(--ink);
+  background: var(--paper);
+  scroll-padding-top: 20px;
+}
+* { box-sizing: border-box }
+body, h1, h2, h3, p, dl, dd { margin: 0 }
+body { background: var(--paper) }
+a, button { color: inherit; font: inherit }
+a { text-decoration: none }
+button { cursor: pointer }
+:focus-visible { outline: 3px solid #0064ab; outline-offset: 3px }
+.icon { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.65; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0 }
+.symbols { position: absolute; width: 0; height: 0; overflow: hidden; pointer-events: none }
+.wrap { width: min(1200px, 91%); margin-inline: auto }
+.skip:not(:focus) { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap }
+.skip:focus { position: absolute; left: 12px; top: 8px; z-index: 4; background: white; padding: 8px }
+header { background: #fff; border-bottom: 1px solid var(--line) }
+.topbar { min-height: 76px; display: flex; align-items: center; gap: 32px }
+.brand { display: inline-flex; align-items: center; gap: 8px; font-size: 1.55rem; font-weight: 750; letter-spacing: -.08em }
+nav { display: flex; align-items: center; gap: 4px }
+nav a { display: flex; align-items: center; gap: 8px; padding: 9px 14px; border-radius: 6px; font-weight: 600; font-size: .89rem; color: var(--muted) }
+nav a[aria-current], nav a:hover, nav a:active { background: #ecf1e9; color: #20472d }
+.demo { margin-left: auto; display: inline-flex; align-items: center; gap: 8px; color: #355442; border: 1px solid var(--line); padding: 4px 12px; font-size: .8rem; font-weight: 600; border-radius: 30px }
+.demo i { width: 7px; height: 7px; border-radius: 50%; background: #407541 }
+.page-title, .section-title, .quest-line, .mission-top, footer { display: flex; align-items: center; justify-content: space-between; gap: 12px }
+.page-title { padding: 34px 0 23px; align-items: end }
+.kicker, .meta, .snapshot, .asset-index, .level, #xp, .flow-list dd { font-family: "IBM Plex Mono", ui-monospace, Consolas, monospace }
+.kicker { display: flex; align-items: center; gap: 9px; color: #405f4c; text-transform: uppercase; letter-spacing: .12em; font-weight: 650; font-size: .75rem }
+.accent-line { width: 19px; height: 3px; background: #618343 }
+h1, h2, h3, .asset-value { line-height: 1.12; letter-spacing: -.045em }
+h1 { margin-top: 6px; font-size: clamp(2.1rem, 3.4vw, 3.15rem); font-weight: 620 }
+.snapshot, .meta { font-size: .8rem; color: var(--muted) }
+.snapshot span { padding-inline: 3px }
+.hero { position: relative; isolation: isolate; overflow: hidden; background: var(--park); border-radius: 16px; color: #fff; min-height: 300px; display: flex; align-items: center }
+.park-image { position: absolute; right: 0; top: 0; z-index: -1; width: 72%; height: 100%; object-fit: contain; object-position: right center; mask-image: linear-gradient(90deg, transparent, black 20%) }
+.hero-copy { padding: 30px 36px }
+.hero .kicker { color: #d3e6ba; font-size: .75rem }
+.locator { width: 10px; height: 10px; border: 2px solid #cae682; border-radius: 50% 50% 50% 0; transform: rotate(-45deg) }
+.hero h2 { font-size: clamp(2.5rem, 4vw, 3.7rem); font-weight: 550; line-height: .99; letter-spacing: -.06em; margin: 13px 0 16px }
+.hero-value { font-size: .88rem; color: #d2dfd5 }
+.hero-value strong { color: white; font-size: 1.06rem; margin-left: 6px; white-space: nowrap }
+.hero-action { display: inline-flex; align-items: center; gap: 9px; background: var(--lime); color: #193020; font-size: .9rem; font-weight: 680; padding: 10px 15px; border-radius: 7px; margin-top: 17px }
+.hero-action:hover, .hero-action:active { background: #ebff9c }
+.hero-action:focus-visible { outline-color: white }
+.section-title { margin: 31px 0 15px }
+.section-title h2, .panel h2 { font-size: clamp(1.45rem, 2vw, 1.8rem); font-weight: 620 }
+.asset-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px }
+.asset-card, .panel { border: 1px solid var(--line); background: white; border-radius: 12px }
+.asset-card { position: relative; padding: 21px 22px 18px }
+.asset-top, .asset-data { display: flex; justify-content: space-between; align-items: center; gap: 8px }
+.asset-top { justify-content: start }
+.asset-icon { width: 38px; height: 38px; display: inline-grid; place-items: center; background: var(--tint); color: var(--tone); border-radius: 10px; flex-shrink: 0 }
+.asset-icon .icon { width: 23px; height: 23px }
+.solar { --tone: #94620d; --tint: #fdf2d1 }
+.storage { --tone: #367447; --tint: #e5f1dd }
+.miner { --tone: #72529b; --tint: #efe8f7 }
+.asset-top h3 { font-size: 1.07rem; font-weight: 640; letter-spacing: -.028em }
+.asset-index { display: block; font-size: .75rem; color: var(--muted); margin-top: 1px }
+.details-button { position: absolute; inset: 0; width: 100%; border: 0; border-radius: inherit; background: transparent; padding: 0; text-align: right }
+.details-button .icon { position: absolute; right: 18px; top: 28px; color: #536959; width: 16px }
+.asset-card:has(.details-button:hover), .asset-card:has(.details-button:active) { border-color: #78937e; box-shadow: 0 3px 12px #163c2012 }
+.asset-data { margin-top: 22px; align-items: end }
+.asset-value { display: block; font-size: clamp(2rem, 3.3vw, 2.85rem); font-weight: 580; font-variant-numeric: tabular-nums }
+.asset-value small { font-size: .46em; letter-spacing: -.02em; color: var(--muted); font-weight: 550 }
+.caption { color: var(--muted); font-size: .85rem; margin-top: 2px }
+.asset-meter { width: 32%; height: 36px; display: flex; align-items: end; gap: 3px; margin-bottom: 3px }
+.asset-meter i { flex: 1; background: var(--tone); border-radius: 2px 2px 0 0 }
+.asset-meter .empty { background: var(--tint) }
+.asset-status { margin-top: 12px; display: flex; align-items: center; gap: 7px; color: var(--muted); font-size: .82rem }
+.asset-status::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--tone) }
+.asset-foot { display: flex; justify-content: space-between; gap: 8px; border-top: 1px solid var(--line); padding-top: 10px; margin-top: 12px; color: var(--muted); font-size: .83rem }
+.asset-foot strong { color: var(--ink) }
+.lower-grid { display: grid; grid-template-columns: 1.45fr 1fr; gap: 16px; margin: 22px 0 35px }
+.panel { padding: 24px }
+.panel h2 { margin: 9px 0 }
+.explain { color: var(--muted); font-size: .96rem }
+.flow-bar { display: flex; border-radius: 4px; overflow: hidden; gap: 3px; height: 16px; margin: 18px 0 12px }
+.flow-bar span { background: var(--flow) }
+.flow-list > div, #detail-facts > div { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 5px 0 }
+.flow-list dt, .flow-list dd { font-size: .87rem }
+.flow-list dt { display: inline-flex; align-items: center; gap: 9px }
+.flow-list dt::before { content: ''; width: 9px; height: 9px; border-radius: 2px; background: var(--flow) }
+.mission { background: #eaf1dd; border-color: #ccdab9 }
+.level { font-size: .75rem; font-weight: 650; background: #f9fbed; border: 1px solid #c1d0ad; padding: 3px 9px; border-radius: 20px }
+.quest-line { margin-top: 20px; font-size: .85rem }
+progress { appearance: none; display: block; width: 100%; height: 7px; margin: 7px 0 11px; border: none; border-radius: 4px; background: #cad7b9; color: #4a7034 }
+progress::-webkit-progress-bar { background: #cad7b9; border-radius: 4px }
+progress::-webkit-progress-value { background: #4a7034; border-radius: 4px }
+progress::-moz-progress-bar { background: #4a7034; border-radius: 4px }
+#quest-action { display: inline-block; background: transparent; border: 0; font-weight: 650; font-size: .88rem; text-decoration: underline; text-underline-offset: 3px; padding: 6px 0 }
+footer { margin-bottom: 20px; border-top: 1px solid var(--line); padding-top: 16px; color: var(--muted); font-size: .8rem }
+footer b { color: var(--ink) }
+dialog { border: 1px solid var(--line); border-radius: 16px; width: min(440px, 92%); max-height: 90vh; padding: 0; color: var(--ink); background: white }
+dialog::backdrop { background: #0c281eb8 }
+.detail-body { position: relative; padding: 28px }
+.close { position: absolute; right: 14px; top: 14px; background: #eef2ea; border: none; border-radius: 50%; width: 40px; height: 40px; font-size: 1.6rem; line-height: 1 }
+.close:hover { background: #dce8d7 }
+.detail-body .kicker { margin-top: 16px }
+.detail-body h2 { margin: 5px 0 12px; font-size: 2rem }
+#detail-facts { margin-top: 18px }
+#detail-facts > div { padding: 9px 0; border-top: 1px solid var(--line); font-size: .9rem }
+#detail-facts dd { font-weight: 650; text-align: right }
+.reward { margin-top: 16px; padding: 10px 12px; border-radius: 6px; background: #eaf1dd; font-size: .88rem }
+@media (max-width: 850px) {
+  .topbar { gap: 20px }
+  .asset-grid { gap: 10px }
+  .asset-card { padding: 16px }
+  .asset-data { flex-wrap: wrap }
+  .details-button .icon { right: 8px; top: 22px }
+  .lower-grid { grid-template-columns: 1.15fr 1fr }
+}
+@media (min-width: 681px) and (max-width: 850px) {
+  .asset-top { align-items: flex-start; flex-direction: column }
+}
+@media (max-width: 680px) {
+  .wrap { width: calc(100% - 32px) }
+  .topbar { flex-wrap: wrap; gap: 8px; padding: 14px 0 8px }
+  .brand { font-size: 1.35rem }
+  nav { order: 2; width: 100%; gap: 4px }
+  nav a { justify-content: center; padding: 9px; flex: 1 }
+  .page-title { align-items: start; flex-direction: column; padding: 24px 0 16px; gap: 8px }
+  .hero { display: block }
+  .hero-copy { padding: 22px 22px 0 }
+  .park-image { position: static; display: block; width: 100%; height: auto; margin: 0; mask-image: none }
+  .hero { display: flex; flex-direction: column-reverse; align-items: stretch }
+  .hero h2 { font-size: 2.55rem }
+  .asset-grid, .lower-grid { grid-template-columns: 1fr }
+  .asset-card { padding: 18px }
+  .asset-data { margin-top: 12px }
+  .details-button .icon { right: 18px; top: 27px }
+  .section-title { margin-top: 22px; flex-wrap: wrap }
+  .panel { padding: 20px }
+  .lower-grid { margin-top: 14px }
+  footer { align-items: start; flex-wrap: wrap }
+}
+@media (max-width: 360px) {
+  .wrap { width: calc(100% - 24px) }
+  nav a { padding-inline: 6px; gap: 5px }
+  .hero-copy { padding-inline: 16px }
+}
+
+/* ── Paket SM-2: Einstieg, Tutorial, Anlagenmix, Abrechnung, Vorschau ── */
+:root {
+  --sonne: #94620d;
+  --sonne-hell: #fdf2d1;
+  --speicher: #367447;
+  --rechen: #72529b;
+  --verfall: #8a958f;
+  --fokus: #0064ab;
+}
+[hidden] { display: none !important }
+section[tabindex="-1"]:focus { outline: none }
+main[data-ansicht="tutorial"], main[data-ansicht="mix"] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+  grid-template-areas: "tut tut" "mix abr" "mix vor";
+  align-items: start;
+  gap: 16px 24px;
+  padding: 24px 0 32px;
+}
+#tutorial { grid-area: tut }
+#mix { grid-area: mix }
+#abrechnung { grid-area: abr }
+#vorschau { grid-area: vor }
+#tutorial, #mix, #abrechnung, #vorschau { min-width: 0; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 24px }
+#mix h2, #abrechnung h2, #vorschau h2, #tutorial h2 { font-size: 1.4rem; font-weight: 640; letter-spacing: -.03em; line-height: 1.2 }
+#einstieg h1, #tutorial h3, #mix h3, #abrechnung h3 { margin: 0 }
+#tutorial h3, #mix h3, #abrechnung h3 { font-size: 1.05rem; font-weight: 640; letter-spacing: -.02em; line-height: 1.3 }
+
+/* Knöpfe: native button, mindestens 40 px hoch, Fokus immer sichtbar */
+.knopf {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 40px; padding: 8px 16px; border-radius: 8px;
+  border: 2px solid var(--park); background: var(--park); color: #fff;
+  font-weight: 650; font-size: .94rem; line-height: 1.2; text-align: center;
+}
+.knopf:hover { background: #20472d; border-color: #20472d; color: #fff }
+.knopf:active { background: #081a12; border-color: #081a12; color: #fff }
+.knopf-ruhig, .knopf-kauf, .knopf-klein { background: #fff; color: var(--park) }
+.knopf-ruhig:hover, .knopf-kauf:hover, .knopf-klein:hover { background: #ecf1e9; color: var(--park); border-color: var(--park) }
+.knopf-ruhig:active, .knopf-kauf:active, .knopf-klein:active { background: #dce8d7; color: var(--park) }
+.knopf-haupt, .knopf-hell { background: var(--lime); color: #193020; border-color: #193020 }
+.knopf-haupt:hover, .knopf-hell:hover { background: #ebff9c; color: #193020; border-color: #193020 }
+.knopf-haupt:active, .knopf-hell:active { background: #cdea5c; color: #193020 }
+.knopf-kauf { width: 100%; margin-top: 12px }
+.knopf-klein { min-height: 32px; padding: 4px 12px; font-size: .84rem }
+.knopf:disabled, .knopf:disabled:hover { cursor: not-allowed; background: #eef1ec; color: #5f6e66; border-color: #c5cfc8 }
+.knopfreihe { display: flex; flex-wrap: wrap; gap: 8px }
+:focus-visible { outline: 3px solid var(--fokus); outline-offset: 2px }
+
+/* Einstieg */
+#einstieg { padding: 32px 0 40px }
+.einstieg-buehne {
+  position: relative; isolation: isolate;
+  background: var(--park); color: #fff; border-radius: 16px; padding: 64px;
+}
+/* Die Sonne steht als eigenes Element in der Ecke, nie hinter Text oder Knöpfen. */
+.einstieg-buehne::after {
+  content: ""; position: absolute; z-index: -1; right: 48px; top: 48px; width: 96px; height: 96px;
+  border-radius: 50%; background: var(--lime); opacity: .2;
+}
+.einstieg-ort { color: #d3e6ba; font-weight: 600; font-size: .9rem }
+#einstieg h1 { max-width: 16ch; margin: 12px 0 16px; font-size: clamp(2.2rem, 5.4vw, 4rem); font-weight: 600; line-height: 1.02; letter-spacing: -.05em }
+.einstieg-text { max-width: 58ch; color: #d2dfd5; font-size: 1.05rem; margin-bottom: 24px }
+.knopf-hell { border-color: var(--lime) }
+.knopf-hell:hover { border-color: #ebff9c }
+.knopf-rand { background: transparent; color: #fff; border-color: #fff }
+.knopf-rand:hover { background: #ffffff1f; color: #fff; border-color: #fff }
+.knopf-rand:active { background: #ffffff33; color: #fff; border-color: #fff }
+.einstieg-buehne :focus-visible { outline-color: var(--lime) }
+.einstieg-fakten { list-style: none; padding: 0; margin: 16px 0 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; color: var(--muted) }
+.einstieg-fakten li { border-top: 3px solid var(--line); padding-top: 12px }
+.einstieg-fakten strong { color: var(--ink) }
+
+/* Tutorial */
+.erklaerung { color: var(--muted); max-width: 72ch }
+.tut-kopf .erklaerung { margin-top: 4px }
+.kapitelwahl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 16px 0 }
+.kapitel-knopf {
+  display: grid; gap: 4px; text-align: left; padding: 12px 16px; min-height: 64px;
+  border: 2px solid #6f8278; border-radius: 10px; background: #fff; color: var(--ink);
+}
+.kapitel-knopf:hover { border-color: var(--park); background: #f7faf5; color: var(--ink) }
+.kapitel-knopf:active { background: #ecf1e9; color: var(--ink) }
+.kapitel-knopf[aria-pressed="true"] { border-color: var(--park); background: #eaf1dd }
+.kapitel-nr { font-size: .8rem; color: var(--muted); font-weight: 600 }
+.kapitel-titel { font-weight: 650; line-height: 1.25 }
+.kapitel-status { font-size: .8rem; color: #355442 }
+.kapitel-aktiv { border-left: 4px solid var(--lime); background: #f9fbed; padding: 12px 16px; border-radius: 0 8px 8px 0 }
+.hinweise { margin: 8px 0 12px; padding-left: 20px }
+.hinweise li { margin: 4px 0 }
+
+/* Anlagenmix */
+.mix-kopf { display: grid; gap: 8px }
+.konto { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px }
+.konto > div { background: var(--paper); border-radius: 8px; padding: 8px 12px }
+.konto dt { font-size: .82rem; color: var(--muted) }
+.konto dd { font-family: "IBM Plex Mono", ui-monospace, Consolas, monospace; font-weight: 600; font-variant-numeric: tabular-nums; overflow-wrap: anywhere }
+.aktions-hinweis { min-height: 1.5em; color: #7a3d00; font-size: .9rem }
+.anlagen { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 8px }
+.anlage { border: 1px solid var(--line); border-top: 4px solid var(--ton); border-radius: 10px; padding: 16px; display: flex; flex-direction: column; min-width: 0 }
+.anlage:nth-child(1) { --ton: var(--sonne) }
+.anlage:nth-child(2) { --ton: var(--speicher) }
+.anlage:nth-child(3) { --ton: var(--rechen) }
+.anlage .knopf-kauf { margin-top: auto }
+.werte { margin: 8px 0 12px }
+.werte > div { padding: 4px 0; border-bottom: 1px solid #edf1ec }
+.werte dt { font-size: .8rem; color: var(--muted) }
+.werte dd { font-weight: 600; font-variant-numeric: tabular-nums; overflow-wrap: anywhere }
+.schalter { display: flex; align-items: flex-start; gap: 8px; margin: 8px 0 4px }
+.schalter input { width: 24px; height: 24px; margin: 0; flex-shrink: 0; accent-color: var(--park) }
+.feld-hilfe { font-size: .82rem; color: var(--muted); margin-top: 4px }
+.automatik, .orders { border: 1px solid var(--line); border-radius: 10px; padding: 16px; margin: 16px 0 0; min-width: 0 }
+.automatik legend { font-weight: 650; padding: 0 4px }
+.orders h3 { margin-bottom: 4px }
+.felder { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 8px 0 12px }
+.orders .felder { grid-template-columns: repeat(3, minmax(0, 1fr)) }
+.feld { display: grid; gap: 4px; align-content: start; min-width: 0 }
+.feld label { font-size: .88rem; font-weight: 600 }
+.feld input:not([type="checkbox"]), .feld select {
+  width: 100%; min-height: 40px; padding: 8px 12px; border: 1px solid #6f8278; border-radius: 6px;
+  background: #fff; color: var(--ink); font: inherit; font-variant-numeric: tabular-nums;
+}
+.feld input:not([type="checkbox"]):hover, .feld select:hover { border-color: var(--park) }
+.feld.schalter { display: flex; align-self: end; padding-bottom: 8px }
+.schwerpunkt { box-shadow: 0 0 0 3px var(--lime); border-color: var(--park) }
+
+/* Steuerung, Abrechnung, Orderbuch */
+.steuerung { display: grid; gap: 12px; padding-bottom: 16px; border-bottom: 1px solid var(--line) }
+.stunde { display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px 12px }
+.stunde-label { color: var(--muted); font-size: .9rem }
+.stunde-zeit { font-family: "IBM Plex Mono", ui-monospace, Consolas, monospace; font-size: 1.6rem; font-weight: 600; letter-spacing: -.02em }
+.weiter { padding: 16px 0; border-bottom: 1px solid var(--line) }
+.weiter .feld-hilfe { margin: 4px 0 12px; max-width: 72ch }
+.steuer-hilfe { font-size: .88rem; color: var(--muted); min-height: 1.3em }
+.meldung { min-height: 1.5em; font-weight: 600 }
+.meldung:not(:empty) { background: #eaf1dd; border-left: 4px solid var(--speicher); padding: 8px 12px; border-radius: 0 6px 6px 0 }
+.abr-leer { margin-top: 16px; color: var(--muted) }
+.abrechnung { margin-top: 16px }
+.bilanz { display: flex; gap: 4px; height: 14px; border-radius: 4px; overflow: hidden; margin: 12px 0 4px }
+.bilanz span { min-width: 4px }
+.b-verbrauch { background: var(--rechen) }
+.b-speicher { background: var(--speicher) }
+.b-verkauf { background: var(--sonne) }
+.b-verfallen { background: var(--verfall) }
+.posten-liste { margin-top: 8px }
+.posten { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 4px 16px; padding: 8px 0; border-bottom: 1px solid #edf1ec }
+.posten dt { display: flex; align-items: center; gap: 8px }
+.posten dt::before { content: ""; width: 10px; height: 10px; border-radius: 2px; background: var(--punkt, transparent); flex-shrink: 0 }
+[data-testid="posten-verbrauch"] { --punkt: var(--rechen) }
+[data-testid="posten-speicherung"] { --punkt: var(--speicher) }
+[data-testid="posten-verkauf"] { --punkt: var(--sonne) }
+[data-testid="posten-verfallen"] { --punkt: var(--verfall) }
+.posten dd { font-weight: 600; font-variant-numeric: tabular-nums; text-align: right; overflow-wrap: anywhere }
+.erklaerung-block { margin-top: 16px; padding: 16px; border-radius: 10px; background: var(--sonne-hell); border: 1px solid #ecd9a0 }
+.erklaerung-block p { margin-top: 8px }
+.gutschrift { font-weight: 650 }
+.orderbuch { margin-top: 16px }
+.tabellen-rahmen { max-width: 100%; overflow-x: auto }
+#abrechnung table { width: 100%; border-collapse: collapse; font-size: .88rem; font-variant-numeric: tabular-nums }
+#abrechnung caption { text-align: left; font-weight: 650; font-size: 1.05rem; padding-bottom: 8px }
+#abrechnung th, #abrechnung td { text-align: left; padding: 8px; border-bottom: 1px solid #edf1ec; vertical-align: middle }
+#abrechnung th { color: var(--muted); font-weight: 600; font-size: .8rem }
+#abrechnung tr.bedient td { background: var(--sonne-hell); font-weight: 650 }
+
+/* Vorschau */
+.vorschau-stunde { font-family: "IBM Plex Mono", ui-monospace, Consolas, monospace; font-weight: 600; margin-top: 4px }
+.vorschau-werte { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 12px 0 8px }
+.vw { border: 1px solid var(--line); border-radius: 8px; padding: 12px; min-width: 0 }
+.vw dt { font-size: .85rem; color: var(--muted); display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center }
+.vw dd { font-weight: 650; margin-top: 4px; font-variant-numeric: tabular-nums }
+.marke { font-size: .75rem; font-weight: 650; padding: 4px 8px; border-radius: 20px; color: var(--ink) }
+.marke-fest { background: var(--park); color: #fff }
+.marke-schaetz { background: #fff; border: 1px dashed #6a7b71 }
+
+@media (max-width: 1100px) {
+  main[data-ansicht="tutorial"], main[data-ansicht="mix"] { grid-template-columns: minmax(0, 1fr); grid-template-areas: "tut" "mix" "abr" "vor" }
+}
+@media (max-width: 680px) {
+  #mix, #abrechnung, #vorschau, #tutorial { padding: 16px }
+  .einstieg-buehne { padding: 32px 24px }
+  .einstieg-buehne::after { display: none }
+  .einstieg-fakten, .kapitelwahl, .anlagen, .felder, .orders .felder, .vorschau-werte, .konto { grid-template-columns: minmax(0, 1fr) }
+  .knopfreihe .knopf { flex: 1 1 100% }
+}

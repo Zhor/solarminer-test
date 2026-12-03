@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#102c23">
+  <title>SolarMiner · Demo</title>
+  <link rel="icon" href="assets/signet.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="css/standort.css">
+  <script defer src="js/szenarien.js"></script>
+  <script defer src="js/engine.js"></script>
+  <script defer src="js/speicher.js"></script>
+  <script defer src="js/standorte.js"></script>
+  <script defer src="js/tutorial.js"></script>
+  <script defer src="js/app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Zum Inhalt</a>
+  <header>
+    <div class="topbar wrap">
+      <a class="brand" href="#main" aria-label="SolarMiner, zum Einstieg"><img src="assets/signet.svg" width="34" height="34" alt="">SolarMiner</a>
+      <span class="demo"><i></i>Demo-Markt · Demoguthaben</span>
+    </div>
+  </header>
+  <main class="wrap" id="main">
+    <!-- Paket SM-2 füllt diese Container; SM-3 füllt #standort-echt über SM.standorte -->
+    <section id="einstieg" aria-label="Einstieg"></section>
+    <section id="tutorial" aria-label="Tutorial" hidden></section>
+    <section id="mix" aria-label="Anlagenmix" hidden></section>
+    <section id="abrechnung" aria-label="Stundenabrechnung" hidden></section>
+    <section id="vorschau" aria-label="Vorschau der kommenden Stunde" hidden></section>
+    <section id="standort-echt" aria-label="Echter Standort" hidden></section>
+    <noscript>Bitte aktiviere JavaScript, um das Demo-Mockup zu nutzen.</noscript>
+  </main>
+  <footer class="wrap"><b>SolarMiner</b><span>Design-Mockup · Demo-Markt · keine echten Transaktionen</span></footer>
+</body>
+</html>
