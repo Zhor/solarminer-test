@@ -1,3 +1,3 @@
 # SolarMiner – Testseite
 
-Statischer Teststand aus Zhor/solarminer, main 541fe19. Demo, keine echten Preise.
+Statischer Teststand aus Zhor/solarminer, main d194128. Demo, keine echten Preise.

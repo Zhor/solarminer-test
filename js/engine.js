@@ -13,12 +13,14 @@
   // --- Rechenregeln ---------------------------------------------------------------------------
 
   function kopie(x) { return JSON.parse(JSON.stringify(x)); }
-  /** Handelswert einer Ausführung in m€. */
-  function wertMilli(preisMilliJeKWh, mengeWh) { return Math.round(preisMilliJeKWh * mengeWh / 1000); }
-  /** Was eine Maker-Kauforder an Guthaben reserviert (aufgerundet, keine Gebühr). */
-  function reserveMilli(preisMilliJeKWh, mengeWh) { return Math.ceil(preisMilliJeKWh * mengeWh / 1000); }
-  /** Taker-Gebühr: 1 % des Handelswerts, auf ganze m€ aufgerundet. */
-  function gebuehrMilli(betragMilli) { return Math.ceil(betragMilli / 100); }
+  // Geld in Hundertstel-Cent (hc, 1 hc = 0,0001 €), Preise je kWh in m€/kWh (Vertrag §7g):
+  // m€/kWh × Wh = 10⁻⁶ € = hc / 100.
+  /** Handelswert einer Ausführung in hc. */
+  function wertHc(preisMilliJeKWh, mengeWh) { return Math.round(preisMilliJeKWh * mengeWh / 100); }
+  /** Was eine Maker-Kauforder an Guthaben reserviert, in hc (aufgerundet, keine Gebühr). */
+  function reserveHc(preisMilliJeKWh, mengeWh) { return Math.ceil(preisMilliJeKWh * mengeWh / 100); }
+  /** Taker-Gebühr: 1 % des Handelswerts, auf ganze hc aufgerundet. */
+  function gebuehrHc(betragHc) { return Math.ceil(betragHc / 100); }
 
   // Ein wirksames Limit als Bruch zaehler/nenner in m€ je kWh: inkl. Gebühr gilt beim Kauf
   // limit/1,01 und beim Verkauf limit/0,99. Ganzzahlig gerechnet, damit Gleichheit exakt ist.
@@ -100,12 +102,14 @@
     return new Intl.NumberFormat("de-DE", { minimumFractionDigits: min, maximumFractionDigits: max }).format(wert);
   }
   const format = {
-    /** m€ → "1,23 €", kaufmännisch auf Cent gerundet. */
-    euro: function (milli) { return zahl(Math.sign(milli) * Math.round(Math.abs(milli) / 10) / 100, 2, 2) + " €"; },
+    /** hc → "0,0049 €", immer vier Nachkommastellen, exakt (Vertrag §7g). */
+    euro: function (hc) { return zahl(hc / 10000, 4, 4) + " €"; },
     /** Wh → "1,2 kWh" (bis zu 3 Nachkommastellen). */
     kwh: function (wh) { return zahl(wh / 1000, 0, 3) + " kWh"; },
     /** m€ je kWh → "0,220 €/kWh". */
     preis: function (milliJeKWh) { return zahl(milliJeKWh / 1000, 3, 3) + " €/kWh"; },
+    /** Tausendstel-Sats → "1,171 Demo-Sats" (drei Nachkommastellen, Vertrag §7c). */
+    sats: function (msats) { return zahl(msats / 1000, 3, 3) + " Demo-Sats"; },
   };
 
   // --- Engine über einem Katalog --------------------------------------------------------------
@@ -149,24 +153,12 @@
 
     function kaufeAnteil(z, art, id, anzahl) {
       if (!ganzPositiv(anzahl)) return ergebnis(false, kopie(z), "ungueltige-anzahl");
-      let preis;
-      if (art === "flaeche") {
-        const f = K.standort.flaechen.find(function (x) { return x.id === id; });
-        if (!f) return ergebnis(false, kopie(z), "unbekannt");
-        preis = f.preisJeKWpMilli;
-      } else if (art === "akku") {
-        preis = K.standort.akku.preisJeKWhMilli;
-      } else if (art === "miner") {
-        const m = K.standort.minerModelle.find(function (x) { return x.id === id; });
-        if (!m) return ergebnis(false, kopie(z), "unbekannt");
-        preis = m.preisJeTHsMilli;
-      } else {
-        return ergebnis(false, kopie(z), "unbekannt");
-      }
+      const preis = anteilPreis(art, id);
+      if (preis === null) return ergebnis(false, kopie(z), "unbekannt");
       const kosten = preis * anzahl;
-      if (kosten > z.guthabenMilli) return ergebnis(false, kopie(z), "guthaben-reicht-nicht");
+      if (kosten > z.guthabenHc) return ergebnis(false, kopie(z), "guthaben-reicht-nicht");
       const n = kopie(z);
-      n.guthabenMilli -= kosten;
+      n.guthabenHc -= kosten;
       if (art === "flaeche") n.anteile.flaechen[id] = (n.anteile.flaechen[id] || 0) + anzahl;
       else if (art === "akku") n.anteile.akkuKWh += anzahl;
       else {
@@ -174,6 +166,52 @@
         if (!n.miner[id]) n.miner[id] = { an: false, geplantAn: false };
       }
       return ergebnis(true, n);
+    }
+
+    // Preis je Einheit einer Anteilsart oder null, wenn Art oder Id unbekannt sind.
+    function anteilPreis(art, id) {
+      if (art === "flaeche") {
+        const f = K.standort.flaechen.find(function (x) { return x.id === id; });
+        return f ? f.preisJeKWpHc : null;
+      }
+      if (art === "akku") return K.standort.akku.preisJeKWhHc;
+      if (art === "miner") {
+        const m = K.standort.minerModelle.find(function (x) { return x.id === id; });
+        return m ? m.preisJeTHsHc : null;
+      }
+      return null;
+    }
+
+    // Gibt Anteile zum vollen Kaufpreis zurück (AC-26). Der Akku darf nicht unter Inhalt und
+    // reservierten Platz schrumpfen; ein Miner ohne Bestand ist aus.
+    function reduziereAnteil(z, art, id, anzahl) {
+      if (!ganzPositiv(anzahl)) return ergebnis(false, kopie(z), "ungueltige-anzahl");
+      const preis = anteilPreis(art, id);
+      if (preis === null) return ergebnis(false, kopie(z), "unbekannt");
+      const bestand = art === "flaeche" ? (z.anteile.flaechen[id] || 0)
+        : art === "akku" ? z.anteile.akkuKWh : (z.anteile.miner[id] || 0);
+      if (anzahl > bestand) return ergebnis(false, kopie(z), "bestand-reicht-nicht");
+      if (art === "akku" && (bestand - anzahl) * 1000 < z.akku.inhaltWh + z.akku.reserviertPlatzWh) {
+        return ergebnis(false, kopie(z), "akku-belegt");
+      }
+      const n = kopie(z);
+      n.guthabenHc += preis * anzahl;
+      if (art === "flaeche") n.anteile.flaechen[id] = bestand - anzahl;
+      else if (art === "akku") n.anteile.akkuKWh = bestand - anzahl;
+      // Der Schalter bleibt unverändert (§5, Entscheid G zu B2): bei Bestand 0 ist der Bedarf 0,
+      // und Zurückkaufen ergibt wieder denselben Zustand (§7b).
+      else n.anteile.miner[id] = bestand - anzahl;
+      return ergebnis(true, n);
+    }
+
+    // Was ein voll versorgter Miner je kWh erwirtschaftet, in m€/kWh (AC-27, Vertrag §7c):
+    // msat × 1000 × Kurs / (Wh je TH/s × 10^8), abgerundet. 1 Sat = Kurs / 10^8 €.
+    function minerWertMilliJeKWh(stundeId, modellId) {
+      const s = K.stunden[stundeId];
+      if (!s) throw new Error("Unbekannte Stunde: " + stundeId);
+      const m = K.standort.minerModelle.find(function (x) { return x.id === modellId; });
+      if (!m) throw new Error("Unbekanntes Minermodell: " + modellId);
+      return Math.floor(s.msatsJeTHs * 1000 * K.demoKursEuroJeBTC / (m.whJeTHsUndStunde * 100000000));
     }
 
     function schalteMiner(z, modellId, an) {
@@ -193,11 +231,11 @@
       }
       const n = kopie(z);
       if (e.seite === "kauf") {
-        const reserve = reserveMilli(e.preisMilliJeKWh, e.mengeWh);
-        if (reserve > n.guthabenMilli) return ergebnis(false, kopie(z), "guthaben-reicht-nicht");
+        const reserve = reserveHc(e.preisMilliJeKWh, e.mengeWh);
+        if (reserve > n.guthabenHc) return ergebnis(false, kopie(z), "guthaben-reicht-nicht");
         if (e.mengeWh > akkuFreiWh(n)) return ergebnis(false, kopie(z), "akkuplatz-reicht-nicht");
-        n.guthabenMilli -= reserve;
-        n.reserviertGuthabenMilli += reserve;
+        n.guthabenHc -= reserve;
+        n.reserviertGuthabenHc += reserve;
         n.akku.reserviertPlatzWh += e.mengeWh;
       } else {
         if (n.akku.inhaltWh - n.akku.reserviertEnergieWh < e.mengeWh) return ergebnis(false, kopie(z), "energie-reicht-nicht");
@@ -214,9 +252,9 @@
       if (!o) return ergebnis(false, kopie(z), "unbekannte-order");
       const n = kopie(z);
       if (o.seite === "kauf") {
-        const reserve = reserveMilli(o.preisMilliJeKWh, o.offenWh);
-        n.guthabenMilli += reserve;
-        n.reserviertGuthabenMilli -= reserve;
+        const reserve = reserveHc(o.preisMilliJeKWh, o.offenWh);
+        n.guthabenHc += reserve;
+        n.reserviertGuthabenHc -= reserve;
         n.akku.reserviertPlatzWh -= o.offenWh;
       } else {
         n.akku.reserviertEnergieWh -= o.offenWh;
@@ -259,8 +297,8 @@
       if (!s) throw new Error("Unbekannte Stunde: " + z.stunde);
       const n = kopie(z);
       const ausfuehrungen = [];
-      let zugekauftWh = 0, zukaufKostenMilli = 0, verkauftWh = 0, verkaufErloesMilli = 0;
-      let gebuehrenMilli = 0, verkaufGebuehrenMilli = 0;
+      let zugekauftWh = 0, zukaufKostenHc = 0, verkauftWh = 0, verkaufErloesHc = 0;
+      let gebuehrenHc = 0, verkaufGebuehrenHc = 0;
 
       // 1. Fremde Orders der Stunde treffen in ihrer Zeitfolge als Taker auf eigene Maker-Orders
       //    und werden zum Maker-Preis ohne Gebühr ausgeführt.
@@ -278,26 +316,26 @@
           if (o.seite === "kauf") {
             // Vertrag §4: eine Maker-Kauf-Ausführung zahlt genau die frei werdende Reserve, damit
             // Σ Zahlungen + Restreserve = Anfangsreserve gilt und freies Guthaben nie negativ wird.
-            const reserveVorher = reserveMilli(o.preisMilliJeKWh, o.offenWh);
+            const reserveVorher = reserveHc(o.preisMilliJeKWh, o.offenWh);
             o.offenWh -= fill.mengeWh;
-            const reserveNachher = reserveMilli(o.preisMilliJeKWh, o.offenWh);
+            const reserveNachher = reserveHc(o.preisMilliJeKWh, o.offenWh);
             betrag = reserveVorher - reserveNachher;
-            n.reserviertGuthabenMilli -= betrag;
+            n.reserviertGuthabenHc -= betrag;
             n.akku.reserviertPlatzWh -= fill.mengeWh;
             n.akku.inhaltWh += fill.mengeWh;
             zugekauftWh += fill.mengeWh;
-            zukaufKostenMilli += betrag;
+            zukaufKostenHc += betrag;
           } else {
-            betrag = wertMilli(o.preisMilliJeKWh, fill.mengeWh);
+            betrag = wertHc(o.preisMilliJeKWh, fill.mengeWh);
             o.offenWh -= fill.mengeWh;
             n.akku.reserviertEnergieWh -= fill.mengeWh;
             n.akku.inhaltWh -= fill.mengeWh;
-            n.guthabenMilli += betrag;
+            n.guthabenHc += betrag;
             verkauftWh += fill.mengeWh;
-            verkaufErloesMilli += betrag;
+            verkaufErloesHc += betrag;
           }
           ausfuehrungen.push({ orderId: o.id, seite: o.seite, preisMilliJeKWh: o.preisMilliJeKWh, mengeWh: fill.mengeWh,
-            betragMilli: betrag, gebuehrMilli: 0, rolle: "maker" });
+            betragHc: betrag, gebuehrHc: 0, rolle: "maker" });
         });
       });
       n.orders = n.orders.filter(function (o) { return o.offenWh > 0; });
@@ -324,29 +362,29 @@
         for (const fill of r.fills) {
           let menge = fill.mengeWh;
           while (menge > 0) { // nur so viel, wie das freie Guthaben samt Gebühr trägt
-            const w = wertMilli(fill.preisMilliJeKWh, menge);
-            if (w + gebuehrMilli(w) <= n.guthabenMilli) break;
+            const w = wertHc(fill.preisMilliJeKWh, menge);
+            if (w + gebuehrHc(w) <= n.guthabenHc) break;
             menge--;
           }
           if (menge === 0) break;
-          const w = wertMilli(fill.preisMilliJeKWh, menge), geb = gebuehrMilli(w);
-          n.guthabenMilli -= w + geb;
+          const w = wertHc(fill.preisMilliJeKWh, menge), geb = gebuehrHc(w);
+          n.guthabenHc -= w + geb;
           angebote.find(function (x) { return x.id === fill.angebotId; }).ref.rest -= menge;
           ausZukauf += menge;
           zugekauftWh += menge;
-          zukaufKostenMilli += w;
-          gebuehrenMilli += geb;
+          zukaufKostenHc += w;
+          gebuehrenHc += geb;
           ausfuehrungen.push({ orderId: fill.angebotId, seite: "kauf", preisMilliJeKWh: fill.preisMilliJeKWh, mengeWh: menge,
-            betragMilli: w, gebuehrMilli: geb, rolle: "taker" });
+            betragHc: w, gebuehrHc: geb, rolle: "taker" });
           if (menge < fill.mengeWh) break;
         }
       }
       const geliefertWh = ausSolar + ausAkku + ausZukauf;
-      let verteilbar = geliefertWh, miningSats = 0;
+      let verteilbar = geliefertWh, miningMsats = 0;
       modelle.forEach(function (m) { // effizienteste zuerst versorgen
         const bekommt = Math.min(verteilbar, m.bedarfWh);
         verteilbar -= bekommt;
-        miningSats += Math.floor(m.ths * s.satsJeTHs * bekommt / m.bedarfWh);
+        miningMsats += Math.floor(m.ths * s.msatsJeTHs * bekommt / m.bedarfWh);
       });
 
       // 3. Überschuss: speichern bis zur Akkuschwelle, dann automatischer Verkauf als Taker,
@@ -370,16 +408,16 @@
           inklGebuehr: vk.inklGebuehr }], gebote);
         if (r.fills.length === 0) grund = "gebot-unter-mindestpreis";
         r.fills.forEach(function (fill) {
-          const w = wertMilli(fill.preisMilliJeKWh, fill.mengeWh), geb = gebuehrMilli(w);
+          const w = wertHc(fill.preisMilliJeKWh, fill.mengeWh), geb = gebuehrHc(w);
           gebote.find(function (x) { return x.id === fill.angebotId; }).ref.rest -= fill.mengeWh;
           rest -= fill.mengeWh;
-          n.guthabenMilli += w - geb;
+          n.guthabenHc += w - geb;
           verkauftWh += fill.mengeWh;
-          verkaufErloesMilli += w;
-          gebuehrenMilli += geb;
-          verkaufGebuehrenMilli += geb;
+          verkaufErloesHc += w;
+          gebuehrenHc += geb;
+          verkaufGebuehrenHc += geb;
           ausfuehrungen.push({ orderId: fill.angebotId, seite: "verkauf", preisMilliJeKWh: fill.preisMilliJeKWh,
-            mengeWh: fill.mengeWh, betragMilli: w, gebuehrMilli: geb, rolle: "taker" });
+            mengeWh: fill.mengeWh, betragHc: w, gebuehrHc: geb, rolle: "taker" });
         });
       }
       const speicher2 = Math.min(rest, Math.max(0, akkuFreiWh(n)));
@@ -389,14 +427,14 @@
       const abrechnung = {
         stunde: s.id, beginn: s.beginn, ende: s.ende,
         solarWh: solar, verbrauchWh: geliefertWh, gespeichertWh: speicher1 + speicher2,
-        zugekauftWh, zukaufKostenMilli, verkauftWh, verkaufErloesMilli,
-        gebuehrenMilli, gutschriftMilli: verkaufErloesMilli - verkaufGebuehrenMilli,
-        verfallenWh: rest, deckungProzent: deckung(geliefertWh, bedarfWh), miningSats, satsJeTHs: s.satsJeTHs,
+        zugekauftWh, zukaufKostenHc, verkauftWh, verkaufErloesHc,
+        gebuehrenHc, gutschriftHc: verkaufErloesHc - verkaufGebuehrenHc,
+        verfallenWh: rest, deckungProzent: deckung(geliefertWh, bedarfWh), miningMsats, msatsJeTHs: s.msatsJeTHs,
         ausfuehrungen, nichtVerkauftGrund: grund, hoechstesGebotMilliJeKWh: hoechstesGebot,
       };
       // 4. Übergang zur nächsten Stunde: geplante Schaltungen werden wirksam (AC-06, 7a Punkt 4).
       Object.keys(n.miner).forEach(function (id) { n.miner[id].an = n.miner[id].geplantAn; });
-      n.satsGesamt += miningSats;
+      n.msatsGesamt += miningMsats;
       n.historie.push(abrechnung);
       n.stunde = s.naechste;
       return { zustand: n, abrechnung: kopie(abrechnung),
@@ -413,13 +451,13 @@
       const verfuegbar = solarGeschaetzt + z.akku.inhaltWh - z.akku.reserviertEnergieWh;
       return {
         stunde: s.id, beginn: s.beginn, ende: s.ende,
-        miningSatz: { satsJeTHs: s.satsJeTHs, feststehend: true },
+        miningSatz: { msatsJeTHs: s.msatsJeTHs, feststehend: true },
         deckung: { prozent: deckung(Math.min(verfuegbar, bedarf), bedarf), geschaetzt: true },
         solarWhGeschaetzt: solarGeschaetzt,
       };
     }
 
-    return { neuerZustand, kaufeAnteil, schalteMiner, stelleOrder, storniere, setzeAutomatik, simuliereStunde,
+    return { neuerZustand, kaufeAnteil, reduziereAnteil, minerWertMilliJeKWh, schalteMiner, stelleOrder, storniere, setzeAutomatik, simuliereStunde,
       vorschau, zuteilen, erzeuge, format };
   }
 
@@ -431,7 +469,7 @@
       const preise = takerVerkauf.map(function (x) { return x.preisMilliJeKWh; })
         .filter(function (p, i, alle) { return alle.indexOf(p) === i; });
       teile.push(format.kwh(a.verkauftWh) + (preise.length === 1 ? " zu " + format.preis(preise[0]) : "") +
-        " verkauft, " + format.euro(a.gutschriftMilli) + " gutgeschrieben.");
+        " verkauft, " + format.euro(a.gutschriftHc) + " gutgeschrieben.");
     } else if (a.nichtVerkauftGrund === "gebot-unter-mindestpreis") {
       const gebot = "Kein Verkauf: das höchste Gebot " + format.preis(a.hoechstesGebotMilliJeKWh);
       if (extra.inklGebuehr) {
@@ -449,8 +487,8 @@
     } else if (a.nichtVerkauftGrund === "akku-schwelle-nicht-erreicht") {
       teile.push("Überschuss im Akku gespeichert, die Akkuschwelle ist nicht erreicht.");
     }
-    if (a.zugekauftWh > 0) teile.push(format.kwh(a.zugekauftWh) + " zugekauft für " + format.euro(a.zukaufKostenMilli) + ".");
-    if (extra.bedarfWh > 0) teile.push(a.miningSats + " Demo-Sats gutgeschrieben (Deckung " + a.deckungProzent + " %).");
+    if (a.zugekauftWh > 0) teile.push(format.kwh(a.zugekauftWh) + " zugekauft für " + format.euro(a.zukaufKostenHc) + ".");
+    if (extra.bedarfWh > 0) teile.push(format.sats(a.miningMsats) + " gutgeschrieben (Deckung " + a.deckungProzent + " %).");
     if (a.verfallenWh > 0) teile.push(format.kwh(a.verfallenWh) + " Überschuss verfallen.");
     if (teile.length === 0) teile.push("Stunde " + a.beginn + "–" + a.ende + " abgerechnet, keine Bewegung.");
     return teile.join(" ");

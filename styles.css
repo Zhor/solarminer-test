@@ -158,22 +158,21 @@ dialog::backdrop { background: #0c281eb8 }
 }
 [hidden] { display: none !important }
 section[tabindex="-1"]:focus { outline: none }
-main[data-ansicht="tutorial"], main[data-ansicht="mix"] {
+main[data-ansicht="mix"] {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
-  grid-template-areas: "tut tut" "mix abr" "mix vor";
+  grid-template-areas: "mix abr" "mix vor";
   align-items: start;
   gap: 16px 24px;
   padding: 24px 0 32px;
 }
-#tutorial { grid-area: tut }
 #mix { grid-area: mix }
 #abrechnung { grid-area: abr }
 #vorschau { grid-area: vor }
-#tutorial, #mix, #abrechnung, #vorschau { min-width: 0; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 24px }
-#mix h2, #abrechnung h2, #vorschau h2, #tutorial h2 { font-size: 1.4rem; font-weight: 640; letter-spacing: -.03em; line-height: 1.2 }
-#einstieg h1, #tutorial h3, #mix h3, #abrechnung h3 { margin: 0 }
-#tutorial h3, #mix h3, #abrechnung h3 { font-size: 1.05rem; font-weight: 640; letter-spacing: -.02em; line-height: 1.3 }
+#mix, #abrechnung, #vorschau { min-width: 0; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 24px }
+#mix h2, #abrechnung h2, #vorschau h2 { font-size: 1.4rem; font-weight: 640; letter-spacing: -.03em; line-height: 1.2 }
+#einstieg h1, #mix h3, #abrechnung h3 { margin: 0 }
+#mix h3, #abrechnung h3 { font-size: 1.05rem; font-weight: 640; letter-spacing: -.02em; line-height: 1.3 }
 
 /* Knöpfe: native button, mindestens 40 px hoch, Fokus immer sichtbar */
 .knopf {
@@ -216,27 +215,21 @@ main[data-ansicht="tutorial"], main[data-ansicht="mix"] {
 .knopf-rand:hover { background: #ffffff1f; color: #fff; border-color: #fff }
 .knopf-rand:active { background: #ffffff33; color: #fff; border-color: #fff }
 .einstieg-buehne :focus-visible { outline-color: var(--lime) }
+.hinweis-zurueckgesetzt { max-width: 58ch; margin: 24px 0 0; padding: 8px 12px; border-left: 4px solid var(--lime); color: #fff; font-weight: 600 }
 .einstieg-fakten { list-style: none; padding: 0; margin: 16px 0 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; color: var(--muted) }
 .einstieg-fakten li { border-top: 3px solid var(--line); padding-top: 12px }
 .einstieg-fakten strong { color: var(--ink) }
 
-/* Tutorial */
-.erklaerung { color: var(--muted); max-width: 72ch }
-.tut-kopf .erklaerung { margin-top: 4px }
-.kapitelwahl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 16px 0 }
-.kapitel-knopf {
-  display: grid; gap: 4px; text-align: left; padding: 12px 16px; min-height: 64px;
-  border: 2px solid #6f8278; border-radius: 10px; background: #fff; color: var(--ink);
-}
-.kapitel-knopf:hover { border-color: var(--park); background: #f7faf5; color: var(--ink) }
-.kapitel-knopf:active { background: #ecf1e9; color: var(--ink) }
-.kapitel-knopf[aria-pressed="true"] { border-color: var(--park); background: #eaf1dd }
-.kapitel-nr { font-size: .8rem; color: var(--muted); font-weight: 600 }
-.kapitel-titel { font-weight: 650; line-height: 1.25 }
-.kapitel-status { font-size: .8rem; color: #355442 }
-.kapitel-aktiv { border-left: 4px solid var(--lime); background: #f9fbed; padding: 12px 16px; border-radius: 0 8px 8px 0 }
-.hinweise { margin: 8px 0 12px; padding-left: 20px }
-.hinweise li { margin: 4px 0 }
+/* Geführte Tour (Vertrag §7c.3): Hervorhebung und Ausgrauen nur über Rahmen und Hintergrund,
+   nie über Deckkraft, damit Text in allen Bereichen lesbar bleibt (AC-28). */
+.tour-kasten { border-left: 4px solid var(--lime); background: #f9fbed; padding: 12px 16px; border-radius: 0 8px 8px 0; margin-bottom: 16px; display: grid; gap: 8px }
+.tour-schritt { font-size: .8rem; font-weight: 650; color: #355442 }
+.tour-titel:focus { outline: none }
+.tour-titel:focus-visible { outline: 3px solid var(--fokus); outline-offset: 2px }
+.tour-text { max-width: 72ch }
+[data-tour-bereich] { box-shadow: 0 0 0 3px var(--lime), 0 0 0 5px var(--park); border-radius: 10px }
+[data-tour-ziel] { box-shadow: 0 0 0 3px #fff, 0 0 0 6px var(--park) }
+.tour-gedimmt { background-color: #eef1ec; border-radius: 10px }
 
 /* Anlagenmix */
 .mix-kopf { display: grid; gap: 8px }
@@ -250,7 +243,9 @@ main[data-ansicht="tutorial"], main[data-ansicht="mix"] {
 .anlage:nth-child(1) { --ton: var(--sonne) }
 .anlage:nth-child(2) { --ton: var(--speicher) }
 .anlage:nth-child(3) { --ton: var(--rechen) }
-.anlage .knopf-kauf { margin-top: auto }
+.anlage .anteil-knoepfe { margin-top: auto; padding-top: 12px; display: flex; gap: 8px }
+.anteil-knoepfe .knopf-kauf { flex: 1 1 auto; width: auto; margin-top: 0 }
+.anteil-knoepfe .knopf-reduziere { flex: 0 0 auto }
 .werte { margin: 8px 0 12px }
 .werte > div { padding: 4px 0; border-bottom: 1px solid #edf1ec }
 .werte dt { font-size: .8rem; color: var(--muted) }
@@ -271,7 +266,6 @@ main[data-ansicht="tutorial"], main[data-ansicht="mix"] {
 }
 .feld input:not([type="checkbox"]):hover, .feld select:hover { border-color: var(--park) }
 .feld.schalter { display: flex; align-self: end; padding-bottom: 8px }
-.schwerpunkt { box-shadow: 0 0 0 3px var(--lime); border-color: var(--park) }
 
 /* Steuerung, Abrechnung, Orderbuch */
 .steuerung { display: grid; gap: 12px; padding-bottom: 16px; border-bottom: 1px solid var(--line) }
@@ -322,12 +316,15 @@ main[data-ansicht="tutorial"], main[data-ansicht="mix"] {
 .marke-schaetz { background: #fff; border: 1px dashed #6a7b71 }
 
 @media (max-width: 1100px) {
-  main[data-ansicht="tutorial"], main[data-ansicht="mix"] { grid-template-columns: minmax(0, 1fr); grid-template-areas: "tut" "mix" "abr" "vor" }
+  main[data-ansicht="mix"] { grid-template-columns: minmax(0, 1fr); grid-template-areas: "mix" "abr" "vor" }
 }
 @media (max-width: 680px) {
-  #mix, #abrechnung, #vorschau, #tutorial { padding: 16px }
+  #mix, #abrechnung, #vorschau { padding: 16px }
   .einstieg-buehne { padding: 32px 24px }
   .einstieg-buehne::after { display: none }
-  .einstieg-fakten, .kapitelwahl, .anlagen, .felder, .orders .felder, .vorschau-werte, .konto { grid-template-columns: minmax(0, 1fr) }
+  .einstieg-fakten, .anlagen, .felder, .orders .felder, .vorschau-werte, .konto { grid-template-columns: minmax(0, 1fr) }
   .knopfreihe .knopf { flex: 1 1 100% }
+  #abrechnung th, #abrechnung td { padding: 8px 4px }
+  #abrechnung table { font-size: .8rem }
+  #abrechnung td .knopf-klein { padding: 4px 8px }
 }

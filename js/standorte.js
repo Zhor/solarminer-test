@@ -9,7 +9,10 @@
 })(typeof self !== "undefined" ? self : this, function (root) {
   const PREIS_OFFEN = "Preis noch nicht festgelegt";
   const ZAHL = new Intl.NumberFormat("de-DE");
-  const EURO = new Intl.NumberFormat("de-DE", { style: "currency", currency: "EUR" });
+  // Geld in hc (0,0001 €), immer vier Nachkommastellen (Vertrag §7g).
+  const EURO = new Intl.NumberFormat("de-DE", { style: "currency", currency: "EUR", minimumFractionDigits: 4, maximumFractionDigits: 4 });
+  // Tausendstel-Sats mit drei Nachkommastellen (Vertrag §7c).
+  const SATS = new Intl.NumberFormat("de-DE", { minimumFractionDigits: 3, maximumFractionDigits: 3 });
 
   // Der Demo-Standort kommt aus SM.szenarien (Paket SM-1), wird aber erst beim Aufruf gelesen.
   function demoStandort() {
@@ -47,11 +50,9 @@
     return Object.values(obj).reduce((acc, w) => acc + ganz(w), 0);
   }
 
-  // m€ → € auf Cent, kaufmännisch gerundet (docs/schnittstellen.md §2).
-  function euro(milli) {
-    const sign = milli < 0 ? -1 : 1;
-    const cent = sign * Math.round(Math.abs(ganz(milli)) / 10);
-    return EURO.format(cent / 100);
+  // hc → €, exakt mit vier Nachkommastellen (docs/schnittstellen.md §7g).
+  function euro(hc) {
+    return EURO.format(ganz(hc) / 10000);
   }
 
   function anteileText(anteile) {
@@ -85,9 +86,9 @@
   function hinweisHtml(demo) {
     const zusammenfassung = demo ? `
         <dl class="se-demo-werte">
-          <div><dt>Demoguthaben</dt><dd>${euro(demo.guthabenMilli)}</dd></div>
+          <div><dt>Demoguthaben</dt><dd>${euro(demo.guthabenHc)}</dd></div>
           <div><dt>Demo-Anteile</dt><dd>${anteileText(demo.anteile)}</dd></div>
-          <div><dt>Demo-Mining</dt><dd>${ZAHL.format(ganz(demo.satsGesamt))} Demo-Sats</dd></div>
+          <div><dt>Demo-Mining</dt><dd>${SATS.format(ganz(demo.msatsGesamt) / 1000)} Demo-Sats</dd></div>
           <div><dt>Offene Demo-Orders</dt><dd>${ZAHL.format(anzahlOrders(demo.offeneOrders))}</dd></div>
         </dl>` : "";
     return `
